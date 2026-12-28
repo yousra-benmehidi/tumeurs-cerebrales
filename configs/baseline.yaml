@@ -1,0 +1,4 @@
+# Référence : masque brut, sans post-traitement.
+# Format d'une étape : - opening: {radius: 2}
+description: Masque brut
+steps: []

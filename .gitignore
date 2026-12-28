@@ -1,0 +1,26 @@
+# Données médicales : jamais versionnées
+data/*
+!data/.gitkeep
+*.tif
+*.tiff
+*.nii
+*.nii.gz
+
+# Poids et masques bruts
+*.pt
+*.pth
+*.npy
+*.npz
+runs/
+results/runs/
+results/predictions/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.gradio/
+.DS_Store
