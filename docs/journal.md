@@ -23,5 +23,8 @@ Une entrée par séance : ce qui a été fait, ce qui a été décidé et pourqu
 **Décidé.**
 - HD95 : les masques vides sont exclus et comptés (section 6). Cela remplace la convention de la diagonale.
 - Les tests sont placés à côté du code, car la structure demandée n'a pas de dossier de tests.
+- Normalisation : z-score par volume et par canal, limité à [-5, 5], puis passage en 0-255.
+  À ±3, environ 8 % des pixels de tumeur sur la FLAIR étaient coupés.
+- Conversion 3D vers 2D : les coupes Kaggle sont déjà en 2D ; elles sont regroupées par patient pour le z-score.
 
 **À trancher.** Niveau du projet, membre B, taille de pixel à utiliser pour le HD95 en mm.

@@ -22,7 +22,7 @@ import numpy as np
 
 from src import DATA_DIR
 
-Z_MAX = 3.0  # les z-scores sont limités à [-3, 3] avant le passage en 0-255
+Z_MAX = 5.0  # z-scores limités à [-5, 5] ; à 3, environ 8 % des pixels de tumeur (FLAIR) seraient coupés
 
 
 def normalize_volume(volume: np.ndarray) -> np.ndarray:
@@ -35,7 +35,7 @@ def normalize_volume(volume: np.ndarray) -> np.ndarray:
 
 
 def to_uint8(volume: np.ndarray) -> np.ndarray:
-    """Passe les z-scores en 0-255 : -3 devient 0, 0 devient 128, +3 devient 255."""
+    """Passe les z-scores en 0-255 : -5 devient 0, 0 devient 128, +5 devient 255."""
     volume = np.clip(volume, -Z_MAX, Z_MAX)
     return np.round((volume + Z_MAX) / (2 * Z_MAX) * 255).astype(np.uint8)
 
