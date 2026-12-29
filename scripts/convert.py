@@ -10,10 +10,12 @@ Règles de la section 3 :
 Conversion 3D vers 2D : le jeu Kaggle fournit déjà des coupes 2D. On les regroupe par
 patient pour calculer le z-score, puis on enregistre chaque coupe comme une image.
 
-Sorties dans DATA_DIR : images/<split>/*.png, labels/<split>/*.txt, sans_tumeur.csv
+Sorties dans DATA_DIR : images/<split>/*.png, labels/<split>/*.txt, coco/<split>.json,
+sans_tumeur.csv
 """
 
 import csv
+import json
 import shutil
 import zipfile
 
@@ -40,22 +42,45 @@ def to_uint8(volume: np.ndarray) -> np.ndarray:
     return np.round((volume + Z_MAX) / (2 * Z_MAX) * 255).astype(np.uint8)
 
 
+def find_regions(mask: np.ndarray) -> list[np.ndarray]:
+    """Contour (points x, y en pixels) de chaque région du masque."""
+    contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    # Un polygone a besoin d'au moins 3 points.
+    return [contour.reshape(-1, 2) for contour in contours if len(contour) >= 3]
+
+
 def mask_to_yolo(mask: np.ndarray) -> list[str]:
     """Une ligne « classe x1 y1 x2 y2 ... » par région, coordonnées entre 0 et 1."""
     height, width = mask.shape
-    contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     lines = []
-    for contour in contours:
-        if len(contour) < 3:  # un polygone a besoin d'au moins 3 points
-            continue
-        points = contour.reshape(-1, 2) / [width, height]
+    for region in find_regions(mask):
+        points = region / [width, height]
         lines.append("0 " + " ".join(f"{value:.6f}" for value in points.flatten()))
     return lines
 
 
 def masks_to_coco(masks: dict[str, np.ndarray]) -> dict:
-    """Dictionnaire COCO : images, annotations, categories."""
-    raise NotImplementedError("TODO")
+    """Dictionnaire COCO : images, annotations, categories. Clés de masks : noms des coupes."""
+    images, annotations = [], []
+    for image_id, (name, mask) in enumerate(masks.items(), start=1):
+        height, width = mask.shape
+        # Une coupe sans tumeur figure dans images, sans aucune annotation.
+        images.append({"id": image_id, "file_name": f"{name}.png", "width": width, "height": height})
+        for region in find_regions(mask):
+            x, y, box_width, box_height = cv2.boundingRect(region)
+            filled = cv2.fillPoly(np.zeros((height, width), np.uint8), [region], 1)
+            annotations.append(
+                {
+                    "id": len(annotations) + 1,
+                    "image_id": image_id,
+                    "category_id": 1,  # 0 est réservé au fond
+                    "segmentation": [region.flatten().tolist()],
+                    "bbox": [x, y, box_width, box_height],
+                    "area": int(filled.sum()),
+                    "iscrowd": 0,
+                }
+            )
+    return {"images": images, "annotations": annotations, "categories": [{"id": 1, "name": "tumeur"}]}
 
 
 def read_tif(archive: zipfile.ZipFile, path: str, flag: int) -> np.ndarray:
@@ -77,7 +102,9 @@ def main() -> None:
         shutil.rmtree(DATA_DIR / folder, ignore_errors=True)
         for split in ["train", "val", "test"]:
             (DATA_DIR / folder / split).mkdir(parents=True)
+    (DATA_DIR / "coco").mkdir(exist_ok=True)
 
+    masks_by_split = {"train": {}, "val": {}, "test": {}}
     without_tumor = []
     total = 0
     with zipfile.ZipFile(DATA_DIR / "raw" / "lgg-mri-segmentation.zip") as archive:
@@ -104,9 +131,13 @@ def main() -> None:
                 (DATA_DIR / "images" / split / f"{name}.png").write_bytes(cv2.imencode(".png", image)[1].tobytes())
                 # Coupe sans tumeur : fichier vide, YOLO comprend qu'il n'y a rien à trouver.
                 (DATA_DIR / "labels" / split / f"{name}.txt").write_text("\n".join(mask_to_yolo(mask)))
+                masks_by_split[split][name] = mask
                 if not mask.any():
                     without_tumor.append([name, patient, split])
                 total += 1
+
+    for split, masks in masks_by_split.items():
+        (DATA_DIR / "coco" / f"{split}.json").write_text(json.dumps(masks_to_coco(masks)), encoding="utf-8")
 
     with open(DATA_DIR / "sans_tumeur.csv", "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
