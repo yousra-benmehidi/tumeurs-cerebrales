@@ -1,0 +1,20 @@
+﻿numero;coupe;pixels_tumeur;verdict;remarque
+1;TCGA_HT_7616_19940813_17.tif;2280;correct;
+2;TCGA_CS_6668_20011025_20.tif;546;correct;
+3;TCGA_CS_4944_20010208_9.tif;5936;correct;
+4;TCGA_HT_7879_19981009_16.tif;896;correct;
+5;TCGA_DU_7014_19860618_29.tif;2583;correct;contour irrégulier
+6;TCGA_DU_6408_19860521_35.tif;4616;correct;
+7;TCGA_DU_6404_19850629_37.tif;1622;correct;
+8;TCGA_DU_5851_19950428_24.tif;59;douteux;très petite zone peu visible
+10;TCGA_HT_7692_19960724_16.tif;451;correct;
+11;TCGA_FG_7634_20000128_23.tif;3189;correct;
+12;TCGA_CS_6665_20010817_15.tif;1746;correct;
+13;TCGA_FG_A60K_20040224_43.tif;456;correct;
+14;TCGA_DU_A5TP_19970614_24.tif;1581;correct;
+15;TCGA_CS_5393_19990606_5.tif;253;douteux;bas du crâne et zone peu visible
+16;TCGA_DU_6401_19831001_43.tif;288;correct;plusieurs taches séparées
+17;TCGA_DU_6405_19851005_47.tif;721;douteux;zone peu contrastée
+18;TCGA_FG_6688_20020215_20.tif;1549;correct;
+19;TCGA_HT_7475_19970918_17.tif;179;douteux;deux petites taches peu visibles
+20;TCGA_FG_7643_20021104_29.tif;855;correct;
