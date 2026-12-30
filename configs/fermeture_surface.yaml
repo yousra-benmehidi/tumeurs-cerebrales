@@ -1,0 +1,4 @@
+description: Fermeture puis filtre par surface
+steps:
+  - closing_fill: {radius: 1}
+  - area_filter: {min_area: 20}
